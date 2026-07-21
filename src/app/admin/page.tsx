@@ -3,6 +3,8 @@ import { Car, CheckCircle, Clock, AlertCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import PendingBookingsList from "./PendingBookingsList";
 
+export const dynamic = "force-dynamic";
+
 async function getStats() {
   try {
     const [{ count: total_cars }, { count: available_cars }, { count: pending_bookings }] = await Promise.all([

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, ShieldCheck, MapPin } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
+export const dynamic = "force-dynamic";
+
 async function getCars(searchParams: { [key: string]: string | string[] | undefined }) {
   try {
     let query = supabase.from("cars").select("*");

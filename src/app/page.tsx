@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Calendar, Search } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
+export const dynamic = "force-dynamic";
+
 async function getPopularCars() {
   try {
     const { data, error } = await supabase.from("cars").select("*").limit(3);

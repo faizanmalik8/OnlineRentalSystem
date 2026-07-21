@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin as supabase } from "@/lib/supabase-admin";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   // We need to fetch bookings with customer and car info
   const { data, error } = await supabase

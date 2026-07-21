@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin as supabase } from "@/lib/supabase-admin";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const [{ count: total_cars }, { count: available_cars }, { count: pending_bookings }] = await Promise.all([
     supabase.from("cars").select("*", { count: 'exact', head: true }),

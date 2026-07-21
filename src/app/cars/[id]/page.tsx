@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, ShieldCheck, MapPin } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+export const dynamic = "force-dynamic";
 
 async function getCar(id: string) {
   try {
