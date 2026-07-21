@@ -239,8 +239,8 @@ function CheckoutForm() {
                   <input required type="text" name="name" value={formData.name} onChange={handleChange} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="John Doe" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold">Email Address</label>
-                  <input required type="email" name="email" value={formData.email} onChange={handleChange} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="john@example.com" />
+                  <label className="text-sm font-semibold">Email Address (Optional)</label>
+                  <input type="email" name="email" value={formData.email} onChange={handleChange} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="john@example.com" />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Phone Number</label>

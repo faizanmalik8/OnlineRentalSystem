@@ -8,26 +8,34 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { name, email, phone, startDate, endDate, paymentMethod, paymentProofUrl, carId, totalPrice } = body;
 
-    if (!name || !email || !phone || !startDate || !endDate || !carId) {
+    if (!name || !phone || !startDate || !endDate || !carId) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // 1. Check if user exists by email, if not create them
+    // 1. Check if user exists by email (if provided) or phone
     let userId;
-    const { data: existingUser } = await supabase
-      .from("users")
-      .select("id")
-      .eq("email", email)
-      .single();
+    let existingUser = null;
+
+    if (email) {
+      const { data } = await supabase.from("users").select("id").eq("email", email).single();
+      existingUser = data;
+    }
+
+    if (!existingUser) {
+      const { data } = await supabase.from("users").select("id").eq("phone", phone).single();
+      existingUser = data;
+    }
 
     if (existingUser) {
       userId = existingUser.id;
-      // Optionally update their phone number and name
-      await supabase.from("users").update({ name, phone }).eq("id", userId);
+      // Optionally update their info
+      const updates: any = { name, phone };
+      if (email) updates.email = email;
+      await supabase.from("users").update(updates).eq("id", userId);
     } else {
       const { data: newUser, error: userError } = await supabase
         .from("users")
-        .insert([{ name, email, phone }])
+        .insert([{ name, email: email || null, phone }])
         .select()
         .single();
       
