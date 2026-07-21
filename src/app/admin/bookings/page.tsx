@@ -105,7 +105,7 @@ export default function BookingManagementPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {groupedBookings[date].map((b) => (
+                    {groupedBookings[date].map((b: any) => (
                       <tr key={b.id} className="hover:bg-background/50 transition-colors">
                         <td className="p-4 font-bold text-xs">...{b.id.substring(0, 8)}</td>
                         <td className="p-4">
