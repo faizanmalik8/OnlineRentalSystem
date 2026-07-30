@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { supabaseAdmin as supabase } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +46,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         .eq("id", data[0].vehicle.carId);
     }
 
+    revalidatePath('/admin/walk-in-bookings');
+    revalidatePath('/admin/cars'); // since car availability changed
     return NextResponse.json({ success: true, data: data[0] });
   } catch (err: any) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
@@ -63,6 +66,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
+    revalidatePath('/admin/walk-in-bookings');
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

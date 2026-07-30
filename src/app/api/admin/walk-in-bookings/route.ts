@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { supabaseAdmin as supabase } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -69,6 +70,7 @@ export async function POST(request: Request) {
       }
     }
 
+    revalidatePath('/admin/walk-in-bookings');
     return NextResponse.json({ success: true, data: data[0] }, { status: 201 });
   } catch (err: any) {
     console.error("API Route Catch Error:", err);

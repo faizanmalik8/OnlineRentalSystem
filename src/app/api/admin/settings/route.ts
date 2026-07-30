@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { supabaseAdmin as supabase } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,7 @@ export async function POST(req: Request) {
       result = data;
     }
 
+    revalidatePath('/', 'layout'); // clear all cache for settings changes
     return NextResponse.json({ success: true, settings: result });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

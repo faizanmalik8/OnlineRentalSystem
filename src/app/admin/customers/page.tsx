@@ -2,8 +2,6 @@ import { supabase } from "@/lib/supabase";
 import ClientCustomerList from "./ClientCustomerList";
 import { AlertCircle } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-
 export default async function CustomersPage() {
   // We need to fetch customers and join with bookings count like the API route does
   const { data, error } = await supabase

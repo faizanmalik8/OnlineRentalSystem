@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { supabaseAdmin as supabase } from "@/lib/supabase-admin";
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       }
     }
 
+    revalidatePath('/admin/bookings');
+    revalidatePath('/admin/cars'); // since car availability changed
     return NextResponse.json({ message: "Status updated successfully" });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });

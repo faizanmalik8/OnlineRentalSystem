@@ -2,8 +2,6 @@ import { supabase } from "@/lib/supabase";
 import ClientBookingList from "./ClientBookingList";
 import { AlertCircle } from "lucide-react";
 
-export const dynamic = "force-dynamic";
-
 export default async function BookingManagementPage() {
   const { data, error } = await supabase
     .from("bookings")
