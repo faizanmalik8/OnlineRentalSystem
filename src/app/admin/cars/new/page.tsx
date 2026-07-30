@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Save, Car, Loader2, ImagePlus, X, ChevronDown } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { compressToWebP } from "@/utils/image-utils";
 
 export default function AddCarPage() {
   const router = useRouter();
@@ -73,13 +74,14 @@ export default function AddCarPage() {
       // 1. Upload Images to Supabase Storage
       if (imageFiles.length > 0) {
         for (const file of imageFiles) {
-          const fileExt = file.name.split('.').pop();
-          const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+          // Compress to WebP
+          const compressedFile = await compressToWebP(file);
+          const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.webp`;
           const filePath = `${fileName}`;
 
           const { error: uploadError } = await supabase.storage
             .from('car-images')
-            .upload(filePath, file);
+            .upload(filePath, compressedFile);
 
           if (uploadError) {
             throw new Error(`Storage Upload Error: ${uploadError.message}. Make sure the 'car-images' bucket exists and RLS allows inserts.`);
