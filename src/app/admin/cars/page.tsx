@@ -97,7 +97,7 @@ export default function CarManagementPage() {
                       <div className="flex items-center gap-3">
                         {c.image_url ? (
                           <div className="w-16 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0 border border-border">
-                            <img src={c.image_url} alt={`${c.brand} ${c.model}`} className="w-full h-full object-cover" />
+                            <img src={c.image_url.split(',')[0]} alt={`${c.brand} ${c.model}`} className="w-full h-full object-cover" />
                           </div>
                         ) : (
                           <div className="w-16 h-12 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-xs text-gray-400 border border-border">
@@ -115,7 +115,7 @@ export default function CarManagementPage() {
                         {c.category}
                       </span>
                     </td>
-                    <td className="p-4 font-bold">${c.daily_rate}</td>
+                    <td className="p-4 font-bold">Rs. {c.daily_rate}</td>
                     <td className="p-4 text-center">
                       <button 
                         onClick={() => toggleAvailability(c)}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Save, Building2, Bell, Shield, CreditCard, Plus, Trash2, Loader2 } from "lucide-react";
+import { Save, Building2, Bell, Shield, CreditCard, Plus, Trash2, Loader2, Printer } from "lucide-react";
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("general");
@@ -15,6 +15,18 @@ export default function SettingsPage() {
     weekly_discount_value: 0,
     monthly_discount_type: 'percentage',
     monthly_discount_value: 0,
+  });
+  const [printSettings, setPrintSettings] = useState({
+    company_name: "RentSys Official",
+    tagline: "Your trusted car rental partner",
+    company_address: "123 Rental Ave, Auto City, AC 12345",
+    phone1: "",
+    phone2: "",
+    phone3: "",
+    terms_english: "1. The hirer is responsible for any damage to the vehicle during the rental period. 2. The vehicle must be returned with the same fuel level as when rented.",
+    terms_urdu: "١. کرایہ دار کرایہ کے دوران گاڑی کو پہنچنے والے کسی بھی نقصان کا ذمہ دار ہے۔ ٢. گاڑی کو اسی ایندھن کی سطح کے ساتھ واپس کیا جانا چاہیے جیسا کہ کرائے پر لیا گیا تھا۔",
+    whatsapp_number: "+12345678900",
+    admin_name: ""
   });
 
   useEffect(() => {
@@ -32,6 +44,21 @@ export default function SettingsPage() {
               monthly_discount_value: data.monthly_discount_value || 0,
             });
           }
+          if (data.company_name) {
+            const phones = data.contact_numbers ? data.contact_numbers.split(',').map((s: string) => s.trim()) : [];
+            setPrintSettings({
+              company_name: data.company_name,
+              tagline: data.tagline || "",
+              company_address: data.company_address || "",
+              phone1: phones[0] || "",
+              phone2: phones[1] || "",
+              phone3: phones[2] || "",
+              terms_english: data.terms_english || "",
+              terms_urdu: data.terms_urdu || "",
+              whatsapp_number: data.whatsapp_number || "",
+              admin_name: data.admin_name || "",
+            });
+          }
         }
       } catch (e) {
         console.error("Failed to load settings", e);
@@ -47,9 +74,17 @@ export default function SettingsPage() {
     setSaving(true);
     
     try {
+      const contact_numbers = [printSettings.phone1, printSettings.phone2, printSettings.phone3]
+        .filter(Boolean)
+        .join(', ');
+        
+      const { phone1, phone2, phone3, ...restPrintSettings } = printSettings;
+      
       const payload = {
         bank_accounts: bankAccounts,
-        ...discounts
+        ...discounts,
+        ...restPrintSettings,
+        contact_numbers
       };
 
       const res = await fetch("/api/admin/settings", {
@@ -88,7 +123,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-4xl">
+    <div className="space-y-8 max-w-4xl pb-12">
       <div>
         <h1 className="text-3xl font-bold">Settings</h1>
         <p className="text-gray-500">Manage your platform configuration and business details.</p>
@@ -100,7 +135,7 @@ export default function SettingsPage() {
             onClick={() => setActiveTab('general')}
             className={`w-full flex items-center gap-3 p-3 rounded-xl font-bold text-left transition-colors ${activeTab === 'general' ? 'bg-primary/10 text-primary' : 'text-gray-500 hover:bg-background'}`}
           >
-            <Building2 className="w-5 h-5" /> General
+            <Building2 className="w-5 h-5" /> General & Agreement
           </button>
           <button 
             onClick={() => setActiveTab('payments')}
@@ -121,22 +156,70 @@ export default function SettingsPage() {
             
             {activeTab === 'general' && (
               <>
-                <h2 className="text-xl font-bold mb-6">Company Details</h2>
+                <h2 className="text-xl font-bold mb-6">Company & Agreement Details</h2>
                 <div className="space-y-6">
-                  <div className="grid grid-cols-2 gap-6">
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <label className="text-sm font-semibold">Company Name</label>
-                      <input type="text" defaultValue="RentSys Official" className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                      <label className="text-sm font-semibold">Company Name (Site & Print)</label>
+                      <input type="text" required value={printSettings.company_name} onChange={e => setPrintSettings({...printSettings, company_name: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-semibold">Support Email</label>
-                      <input type="email" defaultValue="support@rentsys.com" className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                      <label className="text-sm font-semibold">Tagline (For Agreement)</label>
+                      <input type="text" value={printSettings.tagline} onChange={e => setPrintSettings({...printSettings, tagline: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                    </div>
+                    <div className="space-y-2 md:col-span-2">
+                      <label className="text-sm font-semibold">Admin Name (Issued By)</label>
+                      <input type="text" placeholder="e.g. John Smith" value={printSettings.admin_name} onChange={e => setPrintSettings({...printSettings, admin_name: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold">Business Address</label>
-                    <input type="text" defaultValue="123 Rental Ave, Auto City, AC 12345" className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                    <label className="text-sm font-semibold">Business Address (Site & Print)</label>
+                    <input type="text" required value={printSettings.company_address} onChange={e => setPrintSettings({...printSettings, company_address: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                  </div>
+
+                  {/* Phone numbers section */}
+                  <div className="pt-4 border-t border-border">
+                    <h3 className="font-semibold mb-4 text-gray-700 dark:text-gray-300">Contact Numbers</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-xs font-semibold text-gray-500">Phone 1</label>
+                        <input type="text" placeholder="+1 234..." value={printSettings.phone1} onChange={e => setPrintSettings({...printSettings, phone1: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-semibold text-gray-500">Phone 2 (Optional)</label>
+                        <input type="text" placeholder="+1 567..." value={printSettings.phone2} onChange={e => setPrintSettings({...printSettings, phone2: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-semibold text-gray-500">Phone 3 (Optional)</label>
+                        <input type="text" placeholder="+1 890..." value={printSettings.phone3} onChange={e => setPrintSettings({...printSettings, phone3: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-border">
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold">Support Email (Site)</label>
+                      <input type="email" defaultValue="support@rentsys.com" className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold">WhatsApp Number (For Sharing)</label>
+                      <input type="text" value={printSettings.whatsapp_number} onChange={e => setPrintSettings({...printSettings, whatsapp_number: e.target.value})} placeholder="+12345678900" className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                    </div>
+                  </div>
+
+                  <div className="pt-4 border-t border-border space-y-4">
+                    <h3 className="font-semibold text-gray-700 dark:text-gray-300">Agreement Terms & Conditions</h3>
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold">Terms (English)</label>
+                      <textarea rows={4} value={printSettings.terms_english} onChange={e => setPrintSettings({...printSettings, terms_english: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary resize-none"></textarea>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold">Terms (Urdu)</label>
+                      <textarea rows={4} value={printSettings.terms_urdu} onChange={e => setPrintSettings({...printSettings, terms_urdu: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary resize-none text-right font-urdu"></textarea>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-6 pt-6 border-t border-border">
@@ -157,6 +240,7 @@ export default function SettingsPage() {
                       </select>
                     </div>
                   </div>
+
                 </div>
               </>
             )}

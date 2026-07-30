@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Car, CheckCircle, Clock, AlertCircle } from "lucide-react";
+import { Car, CheckCircle, Clock, AlertCircle, Plus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import PendingBookingsList from "./PendingBookingsList";
 
@@ -70,9 +70,14 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="text-gray-500">Overview of your rental business today.</p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-bold">Dashboard</h1>
+          <p className="text-gray-500">Overview of your rental business today.</p>
+        </div>
+        <Link href="/admin/walk-in-bookings/new" className="bg-primary text-primary-foreground px-6 py-3 rounded-xl font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors">
+          <Plus className="w-5 h-5" /> Create Walk-in Booking
+        </Link>
       </div>
 
       {/* Stats Grid */}

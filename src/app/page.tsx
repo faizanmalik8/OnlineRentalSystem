@@ -103,7 +103,7 @@ export default async function Home() {
                       <p className="text-gray-500 text-sm">{car.category}</p>
                     </div>
                     {car.is_available ? (
-                      <div className="bg-primary/10 text-primary-foreground dark:text-primary px-3 py-1 rounded-full text-xs font-bold">
+                      <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold">
                         Available
                       </div>
                     ) : (

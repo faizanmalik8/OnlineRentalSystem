@@ -25,6 +25,8 @@ export async function POST(request: Request) {
           security_deposit: parseFloat(body.security_deposit) || 0,
           extra_km_charge: parseFloat(body.extra_km_charge) || 0,
           free_km_per_day: parseInt(body.free_km_per_day) || 200,
+          engine_no: body.engine_no || null,
+          chassis_no: body.chassis_no || null,
           image_url: body.image_url || null, // Included the new image URL
           is_available: true
         }

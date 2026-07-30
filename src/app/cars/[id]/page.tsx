@@ -63,7 +63,7 @@ export default async function CarDetailsPage({ params }: { params: Promise<{ id:
                             {car.category}
                           </span>
                           {car.is_available ? (
-                            <span className="bg-primary/20 text-primary-foreground dark:text-primary px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 shadow-sm">
+                            <span className="bg-primary/10 text-primary px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2 shadow-sm">
                               <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
                               Available Now
                             </span>

@@ -32,6 +32,8 @@ export default function EditCarPage() {
     security_deposit: "",
     extra_km_charge: "",
     free_km_per_day: "200",
+    engine_no: "",
+    chassis_no: "",
   });
 
   useEffect(() => {
@@ -57,6 +59,8 @@ export default function EditCarPage() {
           security_deposit: data.security_deposit?.toString() || "",
           extra_km_charge: data.extra_km_charge?.toString() || "",
           free_km_per_day: data.free_km_per_day?.toString() || "200",
+          engine_no: data.engine_no || "",
+          chassis_no: data.chassis_no || "",
         });
 
         if (data.image_url) {
@@ -150,6 +154,8 @@ export default function EditCarPage() {
         security_deposit: formData.security_deposit ? parseFloat(formData.security_deposit) : 0,
         extra_km_charge: formData.extra_km_charge ? parseFloat(formData.extra_km_charge) : 0,
         free_km_per_day: formData.free_km_per_day ? parseInt(formData.free_km_per_day) : 0,
+        engine_no: formData.engine_no || null,
+        chassis_no: formData.chassis_no || null,
         image_url: imageUrls.length > 0 ? imageUrls.join(',') : null,
       };
 
@@ -440,6 +446,30 @@ export default function EditCarPage() {
                   className="w-full bg-background border border-border rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                 />
               </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Engine No</label>
+              <input
+                type="text"
+                name="engine_no"
+                placeholder="e.g. 1NZ-FE-..."
+                value={formData.engine_no}
+                onChange={handleChange}
+                className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Chassis No</label>
+              <input
+                type="text"
+                name="chassis_no"
+                placeholder="e.g. NZE121-..."
+                value={formData.chassis_no}
+                onChange={handleChange}
+                className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              />
             </div>
           </div>
 

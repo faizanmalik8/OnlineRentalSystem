@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { LayoutDashboard, Car, CalendarCheck, Users, Settings, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, Car, CalendarCheck, Users, Settings, LogOut, Menu, X, ClipboardList } from "lucide-react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -12,7 +12,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navItems = [
     { name: "Dashboard", href: "/admin", icon: LayoutDashboard, active: pathname === "/admin" },
     { name: "Fleet Management", href: "/admin/cars", icon: Car, active: pathname?.startsWith("/admin/cars") },
-    { name: "Bookings", href: "/admin/bookings", icon: CalendarCheck, active: pathname?.startsWith("/admin/bookings") },
+    { name: "Online Bookings", href: "/admin/bookings", icon: CalendarCheck, active: pathname?.startsWith("/admin/bookings") },
+    { name: "Walk-in Bookings", href: "/admin/walk-in-bookings", icon: ClipboardList, active: pathname?.startsWith("/admin/walk-in-bookings") },
     { name: "Customers", href: "/admin/customers", icon: Users, active: pathname?.startsWith("/admin/customers") },
     { name: "Settings", href: "/admin/settings", icon: Settings, active: pathname?.startsWith("/admin/settings") },
   ];
@@ -28,7 +29,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="flex h-screen bg-background flex-col md:flex-row">
       {/* Mobile Header */}
-      <div className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card">
+      <div className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card print:hidden">
         <div className="font-bold text-xl tracking-tighter">Rent<span className="text-primary">Sys</span></div>
         <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -36,7 +37,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
 
       {/* Sidebar */}
-      <aside className={`w-64 border-r border-border bg-card flex-col absolute md:relative z-50 h-full transition-transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} flex`}>
+      <aside className={`w-64 border-r border-border bg-card flex-col absolute md:relative z-50 h-full transition-transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} flex print:hidden`}>
         <div className="h-20 hidden md:flex items-center px-6 border-b border-border">
           <div className="font-bold text-2xl tracking-tighter">Rent<span className="text-primary">Sys</span> <span className="text-sm font-normal text-gray-500 uppercase tracking-widest ml-1">Admin</span></div>
         </div>
@@ -49,7 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 key={item.name} 
                 href={item.href} 
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${item.active ? 'bg-primary/20 text-primary-foreground dark:text-primary border border-primary/30' : 'hover:bg-background text-gray-700 dark:text-gray-300'}`}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${item.active ? 'bg-primary/10 text-primary font-bold border border-primary/20' : 'hover:bg-background text-gray-700 dark:text-gray-300'}`}
               >
                 <Icon className="w-5 h-5" /> {item.name}
               </Link>
@@ -73,8 +74,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto w-full">
-        <header className="h-20 border-b border-border bg-card hidden md:flex items-center justify-between px-8 sticky top-0 z-40">
+      <main className="flex-1 overflow-y-auto w-full print:bg-white print:overflow-visible">
+        <header className="h-20 border-b border-border bg-card hidden md:flex items-center justify-between px-8 sticky top-0 z-40 print:hidden">
           <h2 className="font-bold text-xl">Admin Control Panel</h2>
           <div className="flex items-center gap-4">
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">
@@ -82,7 +83,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
         </header>
-        <div className="p-4 md:p-8 max-w-full">
+        <div className="p-4 md:p-8 max-w-full print:p-0">
           {children}
         </div>
       </main>

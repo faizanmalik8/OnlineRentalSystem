@@ -153,7 +153,7 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
                             {car.category}
                           </span>
                           {car.is_available ? (
-                            <span className="bg-primary/20 text-primary-foreground dark:text-primary px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
+                            <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow-sm">
                               <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
                               Available
                             </span>

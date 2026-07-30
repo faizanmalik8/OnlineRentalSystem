@@ -17,8 +17,8 @@
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
-  --primary: #cce70b; /* Lime Green/Yellow from inspiration */
-  --primary-foreground: #000000;
+  --primary: #2563eb; /* Modern Blue */
+  --primary-foreground: #ffffff;
   --border: #e2e8f0;
 }
 
@@ -28,8 +28,8 @@
     --foreground: #fafafa;
     --card: #18181b;
     --card-foreground: #fafafa;
-    --primary: #cce70b;
-    --primary-foreground: #000000;
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
     --border: #27272a;
   }
 }

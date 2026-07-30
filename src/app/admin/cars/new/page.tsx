@@ -18,17 +18,19 @@ export default function AddCarPage() {
   const [formData, setFormData] = useState({
     brand: "",
     model: "",
-    year: new Date().getFullYear().toString(),
-    category: "Economy",
-    transmission: "Automatic",
-    fuel_type: "Petrol",
-    seats: "5",
+    year: "",
+    category: "",
+    transmission: "",
+    fuel_type: "",
+    seats: "",
     color: "",
     daily_rate: "",
     description: "",
     security_deposit: "",
     extra_km_charge: "",
-    free_km_per_day: "200",
+    free_km_per_day: "",
+    engine_no: "",
+    chassis_no: "",
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -95,17 +97,19 @@ export default function AddCarPage() {
       const payload = {
         brand: formData.brand,
         model: formData.model,
-        year: parseInt(formData.year),
-        category: formData.category,
-        transmission: formData.transmission,
-        fuel_type: formData.fuel_type,
-        seats: parseInt(formData.seats),
-        color: formData.color,
+        year: formData.year ? parseInt(formData.year) : null,
+        category: formData.category || null,
+        transmission: formData.transmission || null,
+        fuel_type: formData.fuel_type || null,
+        seats: formData.seats ? parseInt(formData.seats) : null,
+        color: formData.color || null,
         daily_rate: parseFloat(formData.daily_rate),
         description: formData.description || null,
         security_deposit: formData.security_deposit ? parseFloat(formData.security_deposit) : 0,
         extra_km_charge: formData.extra_km_charge ? parseFloat(formData.extra_km_charge) : 0,
         free_km_per_day: formData.free_km_per_day ? parseInt(formData.free_km_per_day) : 0,
+        engine_no: formData.engine_no || null,
+        chassis_no: formData.chassis_no || null,
         image_url: imageUrls.length > 0 ? imageUrls.join(',') : null,
       };
 
@@ -237,6 +241,7 @@ export default function AddCarPage() {
                   onChange={handleChange}
                   className="w-full bg-background border border-border rounded-xl pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none cursor-pointer"
                 >
+                  <option value="">Select Category</option>
                   <option value="Economy">Economy</option>
                   <option value="Sedan">Sedan</option>
                   <option value="SUV">SUV</option>
@@ -249,7 +254,6 @@ export default function AddCarPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Year</label>
               <input
-                required
                 type="number"
                 name="year"
                 placeholder="2024"
@@ -262,7 +266,6 @@ export default function AddCarPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Color</label>
               <input
-                required
                 type="text"
                 name="color"
                 list="colors-list"
@@ -307,7 +310,6 @@ export default function AddCarPage() {
               <div className="relative">
                 <span className="absolute left-4 top-3 text-gray-400 font-bold">Rs.</span>
                 <input
-                  required
                   type="number"
                   step="0.01"
                   name="security_deposit"
@@ -328,6 +330,7 @@ export default function AddCarPage() {
                   onChange={handleChange}
                   className="w-full bg-background border border-border rounded-xl pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none cursor-pointer"
                 >
+                  <option value="">Select Transmission</option>
                   <option value="Automatic">Automatic</option>
                   <option value="Manual">Manual</option>
                 </select>
@@ -344,6 +347,7 @@ export default function AddCarPage() {
                   onChange={handleChange}
                   className="w-full bg-background border border-border rounded-xl pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none cursor-pointer"
                 >
+                  <option value="">Select Fuel Type</option>
                   <option value="Petrol">Petrol</option>
                   <option value="Diesel">Diesel</option>
                   <option value="Hybrid">Hybrid</option>
@@ -356,7 +360,6 @@ export default function AddCarPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Seats</label>
               <input
-                required
                 type="number"
                 name="seats"
                 min="2"
@@ -370,7 +373,6 @@ export default function AddCarPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Free Mileage Per Day (km)</label>
               <input
-                required
                 type="number"
                 name="free_km_per_day"
                 placeholder="200"
@@ -385,7 +387,6 @@ export default function AddCarPage() {
               <div className="relative">
                 <span className="absolute left-4 top-3 text-gray-400 font-bold">Rs.</span>
                 <input
-                  required
                   type="number"
                   step="0.01"
                   name="extra_km_charge"
@@ -396,6 +397,30 @@ export default function AddCarPage() {
                 />
               </div>
             </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Engine No</label>
+              <input
+                type="text"
+                name="engine_no"
+                placeholder="e.g. 1NZ-FE-..."
+                value={formData.engine_no}
+                onChange={handleChange}
+                className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Chassis No</label>
+              <input
+                type="text"
+                name="chassis_no"
+                placeholder="e.g. NZE121-..."
+                value={formData.chassis_no}
+                onChange={handleChange}
+                className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+              />
+            </div>
           </div>
 
           <div className="w-full h-px bg-border"></div>
@@ -404,7 +429,6 @@ export default function AddCarPage() {
           <div className="space-y-2">
             <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Description</label>
             <textarea
-              required
               name="description"
               rows={4}
               placeholder="Describe the car's features, condition, and any specific rental requirements..."
