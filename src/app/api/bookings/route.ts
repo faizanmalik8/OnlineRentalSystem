@@ -17,25 +17,25 @@ export async function POST(req: Request) {
     let existingUser = null;
 
     if (email) {
-      const { data } = await supabase.from("users").select("id").eq("email", email).single();
+      const { data } = await supabase.from("customers").select("id").eq("email", email).single();
       existingUser = data;
     }
 
     if (!existingUser) {
-      const { data } = await supabase.from("users").select("id").eq("phone", phone).single();
+      const { data } = await supabase.from("customers").select("id").eq("phone", phone).single();
       existingUser = data;
     }
 
     if (existingUser) {
       userId = existingUser.id;
       // Optionally update their info
-      const updates: any = { name, phone };
+      const updates: any = { full_name: name, phone };
       if (email) updates.email = email;
-      await supabase.from("users").update(updates).eq("id", userId);
+      await supabase.from("customers").update(updates).eq("id", userId);
     } else {
       const { data: newUser, error: userError } = await supabase
-        .from("users")
-        .insert([{ name, email: email || null, phone }])
+        .from("customers")
+        .insert([{ full_name: name, email: email || null, phone }])
         .select()
         .single();
       
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
         car_id: carId,
         start_date: startDate,
         end_date: endDate,
-        total_price: totalPrice,
+        total_amount: totalPrice,
         status: 'pending', // Always pending for admin review
         payment_method: paymentMethod,
         payment_proof_url: paymentProofUrl

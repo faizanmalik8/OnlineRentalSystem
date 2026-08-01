@@ -53,9 +53,9 @@ export default function ClientCustomerList({ initialCustomers }: { initialCustom
                     <td className="p-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
-                          {c.name.charAt(0).toUpperCase()}
+                          {(c.name || "U").charAt(0).toUpperCase()}
                         </div>
-                        <span className="font-bold">{c.name}</span>
+                        <span className="font-bold">{c.name || "Unknown Customer"}</span>
                       </div>
                     </td>
                     <td className="p-4">
@@ -71,7 +71,7 @@ export default function ClientCustomerList({ initialCustomers }: { initialCustom
                     <td className="p-4">
                       <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
                         <CalendarDays className="w-4 h-4" />
-                        {new Date(c.created_at).toLocaleDateString()}
+                        {new Date(c.created_at).toISOString().split('T')[0]}
                       </div>
                     </td>
                     <td className="p-4">

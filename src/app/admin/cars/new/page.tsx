@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Save, Car, Loader2, ImagePlus, X, ChevronDown } from "lucide-react";
@@ -16,7 +16,7 @@ export default function AddCarPage() {
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
 
-  const [formData, setFormData] = useState({
+  const initialFormState = {
     brand: "",
     model: "",
     year: "",
@@ -32,7 +32,20 @@ export default function AddCarPage() {
     free_km_per_day: "",
     engine_no: "",
     chassis_no: "",
+  };
+
+  const [formData, setFormData] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem("newCarData");
+      if (saved) return JSON.parse(saved);
+    }
+    return initialFormState;
   });
+
+  // Save to session storage whenever formData changes
+  useEffect(() => {
+    sessionStorage.setItem("newCarData", JSON.stringify(formData));
+  }, [formData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -130,6 +143,7 @@ export default function AddCarPage() {
       }
 
       // Success
+      sessionStorage.removeItem("newCarData");
       router.push("/admin/cars");
       router.refresh(); 
     } catch (err: any) {
@@ -257,6 +271,7 @@ export default function AddCarPage() {
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Year</label>
               <input
                 type="number"
+                onWheel={(e) => (e.target as HTMLInputElement).blur()}
                 name="year"
                 placeholder="2024"
                 value={formData.year}
@@ -297,6 +312,7 @@ export default function AddCarPage() {
                 <input
                   required
                   type="number"
+                  onWheel={(e) => (e.target as HTMLInputElement).blur()}
                   step="0.01"
                   name="daily_rate"
                   placeholder="5000.00"
@@ -313,6 +329,7 @@ export default function AddCarPage() {
                 <span className="absolute left-4 top-3 text-gray-400 font-bold">Rs.</span>
                 <input
                   type="number"
+                  onWheel={(e) => (e.target as HTMLInputElement).blur()}
                   step="0.01"
                   name="security_deposit"
                   placeholder="25000.00"
@@ -363,6 +380,7 @@ export default function AddCarPage() {
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Seats</label>
               <input
                 type="number"
+                onWheel={(e) => (e.target as HTMLInputElement).blur()}
                 name="seats"
                 min="2"
                 max="9"
@@ -376,6 +394,7 @@ export default function AddCarPage() {
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Free Mileage Per Day (km)</label>
               <input
                 type="number"
+                onWheel={(e) => (e.target as HTMLInputElement).blur()}
                 name="free_km_per_day"
                 placeholder="200"
                 value={formData.free_km_per_day}
@@ -390,6 +409,7 @@ export default function AddCarPage() {
                 <span className="absolute left-4 top-3 text-gray-400 font-bold">Rs.</span>
                 <input
                   type="number"
+                  onWheel={(e) => (e.target as HTMLInputElement).blur()}
                   step="0.01"
                   name="extra_km_charge"
                   placeholder="20.00"

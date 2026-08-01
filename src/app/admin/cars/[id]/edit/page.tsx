@@ -22,17 +22,17 @@ export default function EditCarPage() {
   const [formData, setFormData] = useState({
     brand: "",
     model: "",
-    year: new Date().getFullYear().toString(),
-    category: "Economy",
-    transmission: "Automatic",
-    fuel_type: "Petrol",
-    seats: "5",
+    year: "",
+    category: "",
+    transmission: "",
+    fuel_type: "",
+    seats: "",
     color: "",
     daily_rate: "",
     description: "",
     security_deposit: "",
     extra_km_charge: "",
-    free_km_per_day: "200",
+    free_km_per_day: "",
     engine_no: "",
     chassis_no: "",
   });
@@ -49,17 +49,17 @@ export default function EditCarPage() {
         setFormData({
           brand: data.brand || "",
           model: data.model || "",
-          year: data.year?.toString() || new Date().getFullYear().toString(),
-          category: data.category || "Economy",
-          transmission: data.transmission || "Automatic",
-          fuel_type: data.fuel_type || "Petrol",
-          seats: data.seats?.toString() || "5",
+          year: data.year?.toString() || "",
+          category: data.category || "",
+          transmission: data.transmission || "",
+          fuel_type: data.fuel_type || "",
+          seats: data.seats?.toString() || "",
           color: data.color || "",
           daily_rate: data.daily_rate?.toString() || "",
           description: data.description || "",
           security_deposit: data.security_deposit?.toString() || "",
           extra_km_charge: data.extra_km_charge?.toString() || "",
-          free_km_per_day: data.free_km_per_day?.toString() || "200",
+          free_km_per_day: data.free_km_per_day?.toString() || "",
           engine_no: data.engine_no || "",
           chassis_no: data.chassis_no || "",
         });
@@ -296,6 +296,7 @@ export default function EditCarPage() {
                   onChange={handleChange}
                   className="w-full bg-background border border-border rounded-xl pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none cursor-pointer"
                 >
+                  <option value="">Select Category</option>
                   <option value="Economy">Economy</option>
                   <option value="Sedan">Sedan</option>
                   <option value="SUV">SUV</option>
@@ -308,8 +309,8 @@ export default function EditCarPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Year</label>
               <input
-                required
                 type="number"
+                onWheel={(e) => (e.target as HTMLInputElement).blur()}
                 name="year"
                 value={formData.year}
                 onChange={handleChange}
@@ -320,7 +321,6 @@ export default function EditCarPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Color</label>
               <input
-                required
                 type="text"
                 name="color"
                 list="edit-colors-list"
@@ -348,6 +348,7 @@ export default function EditCarPage() {
                 <input
                   required
                   type="number"
+                  onWheel={(e) => (e.target as HTMLInputElement).blur()}
                   step="0.01"
                   name="daily_rate"
                   value={formData.daily_rate}
@@ -362,8 +363,8 @@ export default function EditCarPage() {
               <div className="relative">
                 <span className="absolute left-4 top-3 text-gray-400 font-bold">Rs.</span>
                 <input
-                  required
                   type="number"
+                  onWheel={(e) => (e.target as HTMLInputElement).blur()}
                   step="0.01"
                   name="security_deposit"
                   value={formData.security_deposit}
@@ -382,6 +383,7 @@ export default function EditCarPage() {
                   onChange={handleChange}
                   className="w-full bg-background border border-border rounded-xl pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none cursor-pointer"
                 >
+                  <option value="">Select Transmission</option>
                   <option value="Automatic">Automatic</option>
                   <option value="Manual">Manual</option>
                 </select>
@@ -398,6 +400,7 @@ export default function EditCarPage() {
                   onChange={handleChange}
                   className="w-full bg-background border border-border rounded-xl pl-4 pr-10 py-3 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all appearance-none cursor-pointer"
                 >
+                  <option value="">Select Fuel Type</option>
                   <option value="Petrol">Petrol</option>
                   <option value="Diesel">Diesel</option>
                   <option value="Hybrid">Hybrid</option>
@@ -410,8 +413,8 @@ export default function EditCarPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Seats</label>
               <input
-                required
                 type="number"
+                onWheel={(e) => (e.target as HTMLInputElement).blur()}
                 name="seats"
                 min="2"
                 max="9"
@@ -424,8 +427,8 @@ export default function EditCarPage() {
             <div className="space-y-2">
               <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Free Mileage Per Day (km)</label>
               <input
-                required
                 type="number"
+                onWheel={(e) => (e.target as HTMLInputElement).blur()}
                 name="free_km_per_day"
                 value={formData.free_km_per_day}
                 onChange={handleChange}
@@ -438,8 +441,8 @@ export default function EditCarPage() {
               <div className="relative">
                 <span className="absolute left-4 top-3 text-gray-400 font-bold">Rs.</span>
                 <input
-                  required
                   type="number"
+                  onWheel={(e) => (e.target as HTMLInputElement).blur()}
                   step="0.01"
                   name="extra_km_charge"
                   value={formData.extra_km_charge}
@@ -479,7 +482,6 @@ export default function EditCarPage() {
           <div className="space-y-2">
             <label className="text-sm font-semibold text-gray-600 dark:text-gray-300">Description</label>
             <textarea
-              required
               name="description"
               rows={4}
               value={formData.description}

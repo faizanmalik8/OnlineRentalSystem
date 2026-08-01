@@ -5,7 +5,7 @@ import { AlertCircle } from "lucide-react";
 export default async function CustomersPage() {
   // We need to fetch customers and join with bookings count like the API route does
   const { data, error } = await supabase
-    .from("users")
+    .from("customers")
     .select(`
       *,
       bookings (count)
@@ -20,11 +20,40 @@ export default async function CustomersPage() {
     );
   }
 
+  const { data: walkIns, error: walkInError } = await supabase
+    .from("walk_in_bookings")
+    .select("hirer");
+
   // Format data
-  const formattedData = data.map((user: any) => ({
-    ...user,
-    total_bookings: user.bookings?.[0]?.count || 0
-  }));
+  const formattedData = data.map((user: any) => {
+    let walkInCount = 0;
+    let walkInName = "";
+    
+    if (walkIns) {
+      walkIns.forEach((w: any) => {
+        try {
+          const hirerObj = typeof w.hirer === 'string' ? JSON.parse(w.hirer) : (w.hirer || {});
+          const wPhone = hirerObj.mobileNo?.toString().trim();
+          const uPhone = user.phone?.toString().trim();
+          
+          if (wPhone && uPhone && wPhone === uPhone) {
+            walkInCount++;
+            if (!walkInName && hirerObj.name) {
+              walkInName = hirerObj.name;
+            }
+          }
+        } catch (e) {
+          // Ignore
+        }
+      });
+    }
+
+    return {
+      ...user,
+      name: user.full_name || walkInName, // Map back to name for the frontend component if it expects 'name', fallback to Walk-In name
+      total_bookings: (user.bookings?.[0]?.count || 0) + walkInCount
+    };
+  });
 
   return <ClientCustomerList initialCustomers={formattedData} />;
 }

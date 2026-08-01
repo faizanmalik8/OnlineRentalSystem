@@ -20,14 +20,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (pathname === "/admin/login") {
     return (
-      <div className="min-h-screen bg-background">
+      <div className="admin-theme min-h-screen bg-background text-foreground">
         {children}
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-background flex-col md:flex-row">
+    <div className="admin-theme flex h-screen bg-background text-foreground flex-col md:flex-row font-sans">
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card print:hidden">
         <div className="font-bold text-xl tracking-tighter">Rent<span className="text-primary">Sys</span></div>
@@ -50,7 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 key={item.name} 
                 href={item.href} 
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${item.active ? 'bg-primary/10 text-primary font-bold border border-primary/20' : 'hover:bg-background text-gray-700 dark:text-gray-300'}`}
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-colors ${item.active ? 'bg-primary/10 text-primary font-bold border border-primary/20' : 'hover:bg-muted text-gray-700'}`}
               >
                 <Icon className="w-5 h-5" /> {item.name}
               </Link>

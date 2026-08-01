@@ -11,7 +11,8 @@ ADD COLUMN IF NOT EXISTS company_address TEXT DEFAULT '123 Rental Ave, Auto City
 ADD COLUMN IF NOT EXISTS contact_numbers TEXT DEFAULT '+1 234 567 8900',
 ADD COLUMN IF NOT EXISTS terms_english TEXT DEFAULT '1. The hirer is responsible for any damage to the vehicle during the rental period. 2. The vehicle must be returned with the same fuel level as when rented.',
 ADD COLUMN IF NOT EXISTS terms_urdu TEXT DEFAULT '١. کرایہ دار کرایہ کے دوران گاڑی کو پہنچنے والے کسی بھی نقصان کا ذمہ دار ہے۔ ٢. گاڑی کو اسی ایندھن کی سطح کے ساتھ واپس کیا جانا چاہیے جیسا کہ کرائے پر لیا گیا تھا۔',
-ADD COLUMN IF NOT EXISTS whatsapp_number TEXT DEFAULT '+12345678900';
+ADD COLUMN IF NOT EXISTS whatsapp_number TEXT DEFAULT '+12345678900',
+ADD COLUMN IF NOT EXISTS company_email TEXT DEFAULT 'info@balouchrentals.com';
 
 -- Create 'walk_in_bookings' table
 CREATE TABLE IF NOT EXISTS public.walk_in_bookings (

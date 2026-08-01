@@ -9,7 +9,7 @@ export async function GET() {
     .from("bookings")
     .select(`
       *,
-      users!bookings_customer_id_fkey(name, phone),
+      customers!bookings_customer_id_fkey(full_name, phone),
       cars!bookings_car_id_fkey(brand, model)
     `)
     .order("created_at", { ascending: false });
@@ -19,8 +19,8 @@ export async function GET() {
   // Map the nested Supabase relation to the flat structure the frontend expects
   const formattedData = data.map((b: any) => ({
     ...b,
-    customer_name: b.users?.name,
-    customer_phone: b.users?.phone,
+    customer_name: b.customers?.full_name,
+    customer_phone: b.customers?.phone,
     brand: b.cars?.brand,
     model: b.cars?.model
   }));

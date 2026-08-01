@@ -19,14 +19,26 @@ export default function NewWalkInBookingPage() {
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState({
+  const initialFormState = {
     issuedBy: "Admin",
     hirer: { nicNo: "", name: "", fatherName: "", address: "", mobileNo: "", photoUrl: "" },
     guarantor: { nicNo: "", name: "", fatherName: "" },
     vehicle: { carId: "", model: "", year: "", regNo: "", make: "", engineNo: "", chasisNo: "", color: "" },
-    rate: { perDay: 0, durationDays: 1, total: 0, amountPaid: 0, balance: 0, remarks: "" },
-    checkout: { dateOut: new Date().toISOString().slice(0, 10), timeOut: new Date().toTimeString().slice(0, 5), kmsOut: "" }
+    rate: { perDay: 0 as number | string, durationDays: "" as number | string, total: 0, amountPaid: 0 as number | string, balance: 0, remarks: "" },
+    checkout: { dateOut: "", timeOut: "", kmsOut: "" }
+  };
+
+  const [formData, setFormData] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = sessionStorage.getItem("newWalkInBookingData");
+      if (saved) return JSON.parse(saved);
+    }
+    return initialFormState;
   });
+
+  useEffect(() => {
+    sessionStorage.setItem("newWalkInBookingData", JSON.stringify(formData));
+  }, [formData]);
 
   useEffect(() => {
     const fetchCars = async () => {
@@ -58,11 +70,13 @@ export default function NewWalkInBookingPage() {
     }
   }, [isCameraOn, cameraStream]);
 
-  // Rate calculations
   useEffect(() => {
-    const total = formData.rate.perDay * formData.rate.durationDays;
-    const balance = total - formData.rate.amountPaid;
-    setFormData(prev => ({
+    const pDay = parseFloat(formData.rate.perDay as string) || 0;
+    const dDays = parseFloat(formData.rate.durationDays as string) || 0;
+    const aPaid = parseFloat(formData.rate.amountPaid as string) || 0;
+    const total = pDay * dDays;
+    const balance = total - aPaid;
+    setFormData((prev: any) => ({
       ...prev,
       rate: { ...prev.rate, total, balance }
     }));
@@ -71,7 +85,7 @@ export default function NewWalkInBookingPage() {
   const handleCarSelect = (carId: string) => {
     const car = availableCars.find(c => c.id === carId);
     if (car) {
-      setFormData(prev => ({
+      setFormData((prev: any) => ({
         ...prev,
         vehicle: {
           carId: car.id,
@@ -89,7 +103,7 @@ export default function NewWalkInBookingPage() {
         }
       }));
     } else {
-      setFormData(prev => ({
+      setFormData((prev: any) => ({
         ...prev,
         vehicle: { carId: "", model: "", year: "", regNo: "", make: "", engineNo: "", chasisNo: "", color: "" }
       }));
@@ -152,34 +166,14 @@ export default function NewWalkInBookingPage() {
     setError("");
 
     try {
-      let finalPhotoUrl = "";
+      // 1. Send photo data directly to the API (backend will handle upload)
+      let finalPhotoUrl = formData.hirer.photoUrl || "";
+      let rawPhotoData = photoDataUrl || null;
 
-      // 1. Upload photo if captured
-      if (photoDataUrl) {
-        // Convert base64 to Blob
-        const fetchResponse = await fetch(photoDataUrl);
-        const blob = await fetchResponse.blob();
-        
-        const fileName = `hirer-${Date.now()}.jpg`;
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from("walk-in-bookings")
-          .upload(fileName, blob, { contentType: "image/jpeg" });
-
-        if (uploadError) {
-          throw new Error(`Failed to upload photo: ${uploadError.message}. Make sure 'walk-in-bookings' bucket exists.`);
-        }
-
-        const { data: { publicUrl } } = supabase.storage
-          .from("walk-in-bookings")
-          .getPublicUrl(fileName);
-        
-        finalPhotoUrl = publicUrl;
-      }
-
-      // 2. Submit payload
       const payload = {
         ...formData,
-        hirer: { ...formData.hirer, photoUrl: finalPhotoUrl }
+        hirer: { ...formData.hirer, photoUrl: finalPhotoUrl },
+        rawPhotoData: rawPhotoData
       };
 
       const response = await fetch("/api/admin/walk-in-bookings", {
@@ -194,6 +188,7 @@ export default function NewWalkInBookingPage() {
         throw new Error(result.error || "Failed to create booking.");
       }
 
+      sessionStorage.removeItem("newWalkInBookingData");
       router.push("/admin/walk-in-bookings");
       router.refresh(); 
     } catch (err: any) {
@@ -237,8 +232,8 @@ export default function NewWalkInBookingPage() {
               </div>
               <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold">NIC No. *</label>
-                  <input required type="text" className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.hirer.nicNo} onChange={e => setFormData({ ...formData, hirer: { ...formData.hirer, nicNo: e.target.value }})} />
+                  <label className="text-sm font-semibold">NIC No.</label>
+                  <input type="text" className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.hirer.nicNo} onChange={e => setFormData({ ...formData, hirer: { ...formData.hirer, nicNo: e.target.value }})} />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Full Name *</label>
@@ -253,8 +248,8 @@ export default function NewWalkInBookingPage() {
                   <input required type="text" className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.hirer.mobileNo} onChange={e => setFormData({ ...formData, hirer: { ...formData.hirer, mobileNo: e.target.value }})} />
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <label className="text-sm font-semibold">Address *</label>
-                  <input required type="text" className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.hirer.address} onChange={e => setFormData({ ...formData, hirer: { ...formData.hirer, address: e.target.value }})} />
+                  <label className="text-sm font-semibold">Address</label>
+                  <input type="text" className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.hirer.address} onChange={e => setFormData({ ...formData, hirer: { ...formData.hirer, address: e.target.value }})} />
                 </div>
               </div>
             </div>
@@ -331,9 +326,8 @@ export default function NewWalkInBookingPage() {
               </div>
               <div className="p-6 space-y-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-semibold">Select Available Car *</label>
+                  <label className="text-sm font-semibold">Select Available Car</label>
                   <select 
-                    required
                     className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary"
                     value={formData.vehicle.carId}
                     onChange={(e) => handleCarSelect(e.target.value)}
@@ -358,6 +352,10 @@ export default function NewWalkInBookingPage() {
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-gray-500">Year</label>
                       <input type="text" className="w-full bg-white dark:bg-gray-800 border border-border rounded-lg px-3 py-1.5 text-sm" value={formData.vehicle.year} onChange={e => setFormData({ ...formData, vehicle: { ...formData.vehicle, year: e.target.value }})} />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-gray-500">Reg No</label>
+                      <input type="text" className="w-full bg-white dark:bg-gray-800 border border-border rounded-lg px-3 py-1.5 text-sm" value={formData.vehicle.regNo} onChange={e => setFormData({ ...formData, vehicle: { ...formData.vehicle, regNo: e.target.value }})} />
                     </div>
                     <div className="space-y-1">
                       <label className="text-xs font-semibold text-gray-500">Color</label>
@@ -385,12 +383,12 @@ export default function NewWalkInBookingPage() {
               <div className="p-6 space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="text-sm font-semibold">Rate / Day</label>
-                    <input type="number" required min="0" className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.rate.perDay} onChange={e => setFormData({ ...formData, rate: { ...formData.rate, perDay: parseFloat(e.target.value) || 0 }})} />
+                    <label className="text-sm font-semibold">Rate / Day *</label>
+                    <input type="number" onWheel={(e) => (e.target as HTMLInputElement).blur()} required min="0" className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.rate.perDay} onChange={e => setFormData({ ...formData, rate: { ...formData.rate, perDay: e.target.value }})} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-sm font-semibold">Days</label>
-                    <input type="number" required min="1" className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.rate.durationDays} onChange={e => setFormData({ ...formData, rate: { ...formData.rate, durationDays: parseInt(e.target.value) || 1 }})} />
+                    <input type="number" onWheel={(e) => (e.target as HTMLInputElement).blur()} className="w-full bg-background border border-border rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary" value={formData.rate.durationDays} onChange={e => setFormData({ ...formData, rate: { ...formData.rate, durationDays: e.target.value }})} />
                   </div>
                 </div>
                 
@@ -401,7 +399,7 @@ export default function NewWalkInBookingPage() {
 
                 <div className="space-y-2">
                   <label className="text-sm font-semibold text-green-600">Advance Paid</label>
-                  <input type="number" min="0" className="w-full bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/50 rounded-xl px-4 py-2 focus:ring-2 focus:ring-green-500 text-green-700 dark:text-green-400 font-bold" value={formData.rate.amountPaid} onChange={e => setFormData({ ...formData, rate: { ...formData.rate, amountPaid: parseFloat(e.target.value) || 0 }})} />
+                  <input type="number" onWheel={(e) => (e.target as HTMLInputElement).blur()} min="0" className="w-full bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-900/50 rounded-xl px-4 py-2 focus:ring-2 focus:ring-green-500 text-green-700 dark:text-green-400 font-bold" value={formData.rate.amountPaid} onChange={e => setFormData({ ...formData, rate: { ...formData.rate, amountPaid: e.target.value }})} />
                 </div>
 
                 <div className="flex justify-between items-center pt-2 font-bold text-lg text-red-500">
@@ -420,11 +418,11 @@ export default function NewWalkInBookingPage() {
               <div className="p-6 grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Date Out</label>
-                  <input type="date" required className="w-full bg-background border border-border rounded-xl px-4 py-2" value={formData.checkout.dateOut} onChange={e => setFormData({ ...formData, checkout: { ...formData.checkout, dateOut: e.target.value }})} />
+                  <input type="date" className="w-full bg-background border border-border rounded-xl px-4 py-2" value={formData.checkout.dateOut} onChange={e => setFormData({ ...formData, checkout: { ...formData.checkout, dateOut: e.target.value }})} />
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-semibold">Time Out</label>
-                  <input type="time" required className="w-full bg-background border border-border rounded-xl px-4 py-2" value={formData.checkout.timeOut} onChange={e => setFormData({ ...formData, checkout: { ...formData.checkout, timeOut: e.target.value }})} />
+                  <input type="time" className="w-full bg-background border border-border rounded-xl px-4 py-2" value={formData.checkout.timeOut} onChange={e => setFormData({ ...formData, checkout: { ...formData.checkout, timeOut: e.target.value }})} />
                 </div>
                 <div className="space-y-2 col-span-2">
                   <label className="text-sm font-semibold">KMs Out</label>

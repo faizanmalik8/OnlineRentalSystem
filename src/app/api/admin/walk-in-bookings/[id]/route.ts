@@ -28,9 +28,46 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const resolvedParams = await params;
     const body = await request.json();
 
+    let finalPhotoUrl = body.hirer?.photoUrl || "";
+
+    // If there's raw base64 photo data, upload it using the admin client (bypasses RLS)
+    if (body.rawPhotoData) {
+      try {
+        const base64Data = body.rawPhotoData.replace(/^data:image\/\w+;base64,/, "");
+        const buffer = Buffer.from(base64Data, 'base64');
+        const fileName = `hirer-${Date.now()}-${Math.random().toString(36).substring(7)}.jpg`;
+
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from("walk-in-bookings")
+          .upload(fileName, buffer, { 
+            contentType: "image/jpeg",
+            upsert: false
+          });
+
+        if (uploadError) {
+          console.error("Storage upload error in API:", uploadError);
+        } else if (uploadData) {
+          const { data: { publicUrl } } = supabase.storage
+            .from("walk-in-bookings")
+            .getPublicUrl(fileName);
+          finalPhotoUrl = publicUrl;
+        }
+      } catch (e) {
+        console.error("Failed to process base64 image", e);
+      }
+    }
+    
+    // Create the final payload to update, excluding rawPhotoData
+    const payload = { ...body };
+    delete payload.rawPhotoData;
+
+    if (payload.hirer) {
+      payload.hirer.photoUrl = finalPhotoUrl;
+    }
+
     const { data, error } = await supabase
       .from("walk_in_bookings")
-      .update(body)
+      .update(payload)
       .eq("id", resolvedParams.id)
       .select();
 

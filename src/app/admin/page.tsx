@@ -30,7 +30,7 @@ async function getRecentBookings() {
       .from("bookings")
       .select(`
         *,
-        users!bookings_customer_id_fkey(name, phone, email),
+        customers!bookings_customer_id_fkey(full_name, phone, email),
         cars!bookings_car_id_fkey(brand, model)
       `)
       .order("id", { ascending: false });
@@ -39,9 +39,9 @@ async function getRecentBookings() {
     
     return data.map((b: any) => ({
       ...b,
-      customer_name: b.users?.name,
-      customer_phone: b.users?.phone,
-      customer_email: b.users?.email,
+      customer_name: b.customers?.full_name,
+      customer_phone: b.customers?.phone,
+      customer_email: b.customers?.email,
       brand: b.cars?.brand,
       model: b.cars?.model
     }));

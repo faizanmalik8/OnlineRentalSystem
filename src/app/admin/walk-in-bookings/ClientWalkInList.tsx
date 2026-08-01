@@ -26,7 +26,7 @@ export default function ClientWalkInList({ initialBookings }: { initialBookings:
 
   // Group bookings by Date
   const groupedBookings = filteredBookings.reduce((groups: any, booking: any) => {
-    const date = new Date(booking.rental_date_time || booking.created_at).toLocaleDateString(undefined, {
+    const date = new Date(booking.rental_date_time || booking.created_at).toLocaleDateString('en-US', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const resolvedParams = await params;
-    const { error } = await supabase.from("users").delete().eq("id", resolvedParams.id);
+    const { error } = await supabase.from("customers").delete().eq("id", resolvedParams.id);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     revalidatePath('/admin/customers');
     return NextResponse.json({ message: "Deleted successfully" });

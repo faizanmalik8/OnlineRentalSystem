@@ -27,6 +27,7 @@ export default function ClientSettings({ initialSettings }: { initialSettings: a
     terms_english: initialSettings?.terms_english || "",
     terms_urdu: initialSettings?.terms_urdu || "",
     whatsapp_number: initialSettings?.whatsapp_number || "",
+    company_email: initialSettings?.company_email || "info@balouchrentals.com",
     admin_name: initialSettings?.admin_name || ""
   });
 
@@ -158,7 +159,7 @@ export default function ClientSettings({ initialSettings }: { initialSettings: a
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-border">
                     <div className="space-y-2">
                       <label className="text-sm font-semibold">Support Email (Site)</label>
-                      <input type="email" defaultValue="support@rentsys.com" className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+                      <input type="email" value={printSettings.company_email} onChange={e => setPrintSettings({...printSettings, company_email: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
                     </div>
                     <div className="space-y-2">
                       <label className="text-sm font-semibold">WhatsApp Number (For Sharing)</label>
