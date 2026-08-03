@@ -10,13 +10,26 @@ export default function HeroSection({ whatsappNumber }: { whatsappNumber: string
     <section id="home" className="relative h-screen min-h-[600px] w-full overflow-hidden flex items-center justify-center">
       {/* Background Image with Parallax & Dark Gradient Overlay */}
       <div className="absolute inset-0 z-0">
-        <Image
-          src="/hero.webp"
-          alt="Premium Rental Car"
-          fill
-          priority
-          className="object-cover md:object-contain object-center"
-        />
+        {/* Desktop Image */}
+        <div className="hidden md:block absolute inset-0">
+          <Image
+            src="/hero.webp"
+            alt="Premium Rental Car"
+            fill
+            priority
+            className="object-contain object-center"
+          />
+        </div>
+        {/* Mobile Image */}
+        <div className="block md:hidden absolute inset-0">
+          <Image
+            src="/heromobile.webp"
+            alt="Premium Rental Car"
+            fill
+            priority
+            className="object-cover object-center"
+          />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-[#0a0a0a] z-10" />
       </div>
 
