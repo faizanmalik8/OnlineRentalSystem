@@ -100,7 +100,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
 
                 <div className="mt-auto pt-4 border-t border-white/5">
                   <button 
-                    onClick={(e) => handleBookNow(e, car)}
+                    onClick={(e) => { e.stopPropagation(); setSelectedCar(car); setBookingDays(1); }}
                     className="w-full py-3 rounded-xl font-bold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-[0_0_15px_rgba(234,179,8,0.2)]"
                   >
                     Book Now
@@ -183,12 +183,51 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                   {/* Calculator */}
                   <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 mb-8">
                     <h4 className="font-bold mb-4 text-white">Calculate Rental Cost</h4>
-                    <div className="flex items-center justify-between mb-4">
-                      <label className="text-gray-400">Number of Days</label>
-                      <div className="flex items-center gap-4">
-                        <button onClick={() => setBookingDays(Math.max(1, bookingDays - 1))} className="w-8 h-8 rounded bg-white/10 text-white hover:bg-primary hover:text-black flex items-center justify-center font-bold">-</button>
-                        <span className="font-bold text-lg w-8 text-center">{bookingDays}</span>
-                        <button onClick={() => setBookingDays(bookingDays + 1)} className="w-8 h-8 rounded bg-white/10 text-white hover:bg-primary hover:text-black flex items-center justify-center font-bold">+</button>
+                    <div className="flex flex-col mb-6 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <label className="text-gray-400">Number of Days</label>
+                        <div className="flex items-center gap-4">
+                          <button onClick={() => setBookingDays(Math.max(1, bookingDays - 1))} className="w-8 h-8 rounded bg-white/10 text-white hover:bg-primary hover:text-black flex items-center justify-center font-bold">-</button>
+                          <span className="font-bold text-lg w-8 text-center">{bookingDays}</span>
+                          <button onClick={() => setBookingDays(bookingDays + 1)} className="w-8 h-8 rounded bg-white/10 text-white hover:bg-primary hover:text-black flex items-center justify-center font-bold">+</button>
+                        </div>
+                      </div>
+                      
+                      {/* Quick Presets (Radio Buttons) */}
+                      <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
+                        <span className="text-gray-400 text-sm">Quick Selectors:</span>
+                        <div className="flex gap-4">
+                          <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300 hover:text-white transition-colors">
+                            <input 
+                              type="radio" 
+                              name="preset" 
+                              className="accent-primary w-4 h-4"
+                              checked={bookingDays === 1}
+                              onChange={() => setBookingDays(1)}
+                            />
+                            1 Day
+                          </label>
+                          <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300 hover:text-white transition-colors">
+                            <input 
+                              type="radio" 
+                              name="preset" 
+                              className="accent-primary w-4 h-4"
+                              checked={bookingDays === 7}
+                              onChange={() => setBookingDays(7)}
+                            />
+                            1 Week
+                          </label>
+                          <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300 hover:text-white transition-colors">
+                            <input 
+                              type="radio" 
+                              name="preset" 
+                              className="accent-primary w-4 h-4"
+                              checked={bookingDays === 30}
+                              onChange={() => setBookingDays(30)}
+                            />
+                            1 Month
+                          </label>
+                        </div>
                       </div>
                     </div>
                     

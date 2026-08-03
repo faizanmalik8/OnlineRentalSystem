@@ -15,7 +15,7 @@ export default function HeroSection({ whatsappNumber }: { whatsappNumber: string
           alt="Premium Rental Car"
           fill
           priority
-          className="object-contain object-center"
+          className="object-cover md:object-contain object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-[#0a0a0a] z-10" />
       </div>
