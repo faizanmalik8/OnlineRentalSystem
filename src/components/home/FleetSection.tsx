@@ -8,6 +8,7 @@ import { Users, Fuel, Settings2, X, MessageCircle } from "lucide-react";
 export default function FleetSection({ featuredCars, whatsappNumber, settings }: { featuredCars: any[], whatsappNumber: string, settings?: any }) {
   const [selectedCar, setSelectedCar] = useState<any | null>(null);
   const [bookingDays, setBookingDays] = useState(1);
+  const [imageIndex, setImageIndex] = useState(0);
 
   const handleBookNow = (e: React.MouseEvent, car: any, calculatedTotal?: number, days?: number) => {
     e.stopPropagation();
@@ -66,7 +67,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
-              onClick={() => { setSelectedCar(car); setBookingDays(1); }}
+              onClick={() => { setSelectedCar(car); setBookingDays(1); setImageIndex(0); }}
               className="glass-panel glass-panel-hover rounded-2xl overflow-hidden cursor-pointer group flex flex-col h-full"
             >
               {/* Image Container */}
@@ -76,7 +77,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                     src={typeof car.image_url === 'string' ? car.image_url.split(',')[0] : (Array.isArray(car.image_url) ? car.image_url[0] : car.image_url)}
                     alt={`${car.brand} ${car.model}`}
                     fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
+                    className="object-contain transition-transform duration-500 group-hover:scale-110"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-gray-700">No Image</div>
@@ -100,7 +101,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
 
                 <div className="mt-auto pt-4 border-t border-white/5">
                   <button 
-                    onClick={(e) => { e.stopPropagation(); setSelectedCar(car); setBookingDays(1); }}
+                    onClick={(e) => { e.stopPropagation(); setSelectedCar(car); setBookingDays(1); setImageIndex(0); }}
                     className="w-full py-3 rounded-xl font-bold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-[0_0_15px_rgba(234,179,8,0.2)]"
                   >
                     Book Now
@@ -139,7 +140,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 onClick={(e) => e.stopPropagation()}
-                className="bg-[#121212] border border-white/10 rounded-2xl w-full max-w-4xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative max-h-[90vh] overflow-y-auto"
+                className="bg-[#121212] border border-white/10 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative max-h-[95vh] overflow-y-auto"
               >
                 <button 
                   onClick={() => setSelectedCar(null)}
@@ -148,80 +149,109 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                   <X className="w-5 h-5" />
                 </button>
 
-                <div className="w-full md:w-1/2 h-64 md:h-auto relative bg-gray-900">
+                <div className="w-full md:w-5/12 h-48 md:h-auto relative bg-gray-900 group">
                    {selectedCar.image_url ? (
-                    <Image
-                      src={typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',')[0] : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url[0] : selectedCar.image_url)}
-                      alt={`${selectedCar.brand} ${selectedCar.model}`}
-                      fill
-                      className="object-cover"
-                    />
+                    <>
+                      <Image
+                        src={(typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url]))[imageIndex] || ""}
+                        alt={`${selectedCar.brand} ${selectedCar.model}`}
+                        fill
+                        className="object-contain"
+                      />
+                      {(typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url])).length > 1 && (
+                        <>
+                          <button 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const imgs = typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url]);
+                              setImageIndex(prev => (prev === 0 ? imgs.length - 1 : prev - 1));
+                            }}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-black opacity-0 group-hover:opacity-100 transition-opacity z-20"
+                          >
+                            &larr;
+                          </button>
+                          <button 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const imgs = typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url]);
+                              setImageIndex(prev => (prev === imgs.length - 1 ? 0 : prev + 1));
+                            }}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-black opacity-0 group-hover:opacity-100 transition-opacity z-20"
+                          >
+                            &rarr;
+                          </button>
+                          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-20">
+                            {(typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url])).map((_, idx) => (
+                              <div key={idx} className={`w-1.5 h-1.5 rounded-full ${idx === imageIndex ? 'bg-primary' : 'bg-white/40'}`} />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </>
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-gray-700">No Image</div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#121212] md:bg-gradient-to-l md:from-[#121212] to-transparent opacity-80" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#121212] md:bg-gradient-to-l md:from-[#121212] to-transparent opacity-80 z-10 pointer-events-none" />
                 </div>
 
-                <div className="w-full md:w-1/2 p-8 flex flex-col">
-                  <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold inline-block w-fit mb-4">
+                <div className="w-full md:w-7/12 p-4 md:p-6 flex flex-col">
+                  <div className="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-[10px] font-bold inline-block w-fit mb-2">
                     {selectedCar.category}
                   </div>
-                  <h3 className="text-3xl font-bold text-white mb-2">{selectedCar.brand} {selectedCar.model}</h3>
-                  <div className="text-3xl font-bold text-primary mb-6">Rs {selectedCar.daily_rate}<span className="text-lg font-normal text-gray-500"> /day</span></div>
+                  <h3 className="text-xl md:text-2xl font-bold text-white mb-1">{selectedCar.brand} {selectedCar.model}</h3>
+                  <div className="text-xl md:text-2xl font-bold text-primary mb-3">Rs {selectedCar.daily_rate}<span className="text-sm font-normal text-gray-500"> /day</span></div>
                   
-                  <p className="text-gray-400 mb-8 leading-relaxed">
-                    {selectedCar.description || "Experience premium comfort and reliability with this exceptional vehicle. Perfect for both city driving and long journeys, offering outstanding performance and safety features."}
+                  <p className="text-gray-400 mb-4 text-xs md:text-sm line-clamp-2 md:line-clamp-none">
+                    {selectedCar.description || "Experience premium comfort and reliability with this exceptional vehicle. Perfect for both city driving and long journeys."}
                   </p>
 
-                  <div className="grid grid-cols-2 gap-y-4 gap-x-2 text-sm text-gray-300 mb-6 p-6 bg-white/5 rounded-xl border border-white/5">
-                    <div className="flex flex-col"><span className="text-gray-500 text-xs uppercase tracking-wider mb-1">Transmission</span> <span className="font-semibold flex items-center gap-2"><Settings2 className="w-4 h-4 text-primary"/> {selectedCar.transmission}</span></div>
-                    <div className="flex flex-col"><span className="text-gray-500 text-xs uppercase tracking-wider mb-1">Fuel</span> <span className="font-semibold flex items-center gap-2"><Fuel className="w-4 h-4 text-primary"/> {selectedCar.fuel_type}</span></div>
-                    <div className="flex flex-col"><span className="text-gray-500 text-xs uppercase tracking-wider mb-1">Seats</span> <span className="font-semibold flex items-center gap-2"><Users className="w-4 h-4 text-primary"/> {selectedCar.seats}</span></div>
-                    <div className="flex flex-col"><span className="text-gray-500 text-xs uppercase tracking-wider mb-1">Free KM</span> <span className="font-semibold">{selectedCar.free_km_per_day} km/day</span></div>
+                  <div className="grid grid-cols-4 gap-2 text-[10px] md:text-xs text-gray-300 mb-4 p-3 bg-white/5 rounded-xl border border-white/5">
+                    <div className="flex flex-col items-center text-center"><Settings2 className="w-3 h-3 text-primary mb-1"/> <span className="font-semibold">{selectedCar.transmission}</span></div>
+                    <div className="flex flex-col items-center text-center"><Fuel className="w-3 h-3 text-primary mb-1"/> <span className="font-semibold">{selectedCar.fuel_type}</span></div>
+                    <div className="flex flex-col items-center text-center"><Users className="w-3 h-3 text-primary mb-1"/> <span className="font-semibold">{selectedCar.seats}</span></div>
+                    <div className="flex flex-col items-center text-center"><span className="font-semibold text-primary mb-1">KM</span> <span className="font-semibold">{selectedCar.free_km_per_day}</span></div>
                   </div>
 
                   {/* Calculator */}
-                  <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 mb-8">
-                    <h4 className="font-bold mb-4 text-white">Calculate Rental Cost</h4>
-                    <div className="flex flex-col mb-6 space-y-4">
+                  <div className="bg-primary/5 border border-primary/20 rounded-xl p-3 md:p-4 mb-4">
+                    <div className="flex flex-col mb-3 space-y-2">
                       <div className="flex items-center justify-between">
-                        <label className="text-gray-400">Number of Days</label>
-                        <div className="flex items-center gap-4">
-                          <button onClick={() => setBookingDays(Math.max(1, bookingDays - 1))} className="w-8 h-8 rounded bg-white/10 text-white hover:bg-primary hover:text-black flex items-center justify-center font-bold">-</button>
-                          <span className="font-bold text-lg w-8 text-center">{bookingDays}</span>
-                          <button onClick={() => setBookingDays(bookingDays + 1)} className="w-8 h-8 rounded bg-white/10 text-white hover:bg-primary hover:text-black flex items-center justify-center font-bold">+</button>
+                        <label className="text-gray-400 text-xs font-bold uppercase tracking-wider">Duration</label>
+                        <div className="flex items-center gap-2">
+                          <button onClick={() => setBookingDays(Math.max(1, bookingDays - 1))} className="w-6 h-6 rounded bg-white/10 text-white hover:bg-primary hover:text-black flex items-center justify-center font-bold text-sm">-</button>
+                          <span className="font-bold text-sm w-6 text-center">{bookingDays}</span>
+                          <button onClick={() => setBookingDays(bookingDays + 1)} className="w-6 h-6 rounded bg-white/10 text-white hover:bg-primary hover:text-black flex items-center justify-center font-bold text-sm">+</button>
                         </div>
                       </div>
                       
                       {/* Quick Presets (Radio Buttons) */}
-                      <div className="flex flex-col gap-2 pt-2 border-t border-white/10">
-                        <span className="text-gray-400 text-sm">Quick Selectors:</span>
-                        <div className="flex gap-4">
-                          <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300 hover:text-white transition-colors">
+                      <div className="flex items-center justify-between pt-2 border-t border-white/10">
+                        <div className="flex gap-3">
+                          <label className="flex items-center gap-1.5 cursor-pointer text-xs text-gray-300 hover:text-white transition-colors">
                             <input 
                               type="radio" 
                               name="preset" 
-                              className="accent-primary w-4 h-4"
+                              className="accent-primary w-3 h-3"
                               checked={bookingDays === 1}
                               onChange={() => setBookingDays(1)}
                             />
                             1 Day
                           </label>
-                          <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300 hover:text-white transition-colors">
+                          <label className="flex items-center gap-1.5 cursor-pointer text-xs text-gray-300 hover:text-white transition-colors">
                             <input 
                               type="radio" 
                               name="preset" 
-                              className="accent-primary w-4 h-4"
+                              className="accent-primary w-3 h-3"
                               checked={bookingDays === 7}
                               onChange={() => setBookingDays(7)}
                             />
                             1 Week
                           </label>
-                          <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-300 hover:text-white transition-colors">
+                          <label className="flex items-center gap-1.5 cursor-pointer text-xs text-gray-300 hover:text-white transition-colors">
                             <input 
                               type="radio" 
                               name="preset" 
-                              className="accent-primary w-4 h-4"
+                              className="accent-primary w-3 h-3"
                               checked={bookingDays === 30}
                               onChange={() => setBookingDays(30)}
                             />
@@ -231,7 +261,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                       </div>
                     </div>
                     
-                    <div className="space-y-2 text-sm border-t border-white/10 pt-4">
+                    <div className="space-y-1 text-xs border-t border-white/10 pt-2">
                       <div className="flex justify-between text-gray-400">
                         <span>Subtotal ({bookingDays} days)</span>
                         <span>Rs {subtotal}</span>
@@ -242,7 +272,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                           <span>- Rs {discount}</span>
                         </div>
                       )}
-                      <div className="flex justify-between text-white font-bold text-lg pt-2 border-t border-white/10">
+                      <div className="flex justify-between text-white font-bold text-sm pt-1 border-t border-white/10">
                         <span>Total Estimated Cost</span>
                         <span className="text-primary">Rs {total}</span>
                       </div>
@@ -252,9 +282,9 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                   <div className="mt-auto">
                     <button 
                       onClick={(e) => handleBookNow(e, selectedCar, total, bookingDays)}
-                      className="w-full py-4 rounded-xl font-bold text-lg text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-[0_0_20px_rgba(234,179,8,0.3)] flex items-center justify-center gap-2"
+                      className="w-full py-2.5 rounded-xl font-bold text-sm text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-[0_0_15px_rgba(234,179,8,0.2)] flex items-center justify-center gap-2"
                     >
-                      <MessageCircle className="w-5 h-5" /> Book on WhatsApp
+                      <MessageCircle className="w-4 h-4" /> Book on WhatsApp
                     </button>
                   </div>
                 </div>
