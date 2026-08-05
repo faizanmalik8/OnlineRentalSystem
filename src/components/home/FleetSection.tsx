@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { Users, Fuel, Settings2, X, MessageCircle } from "lucide-react";
@@ -9,6 +9,17 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
   const [selectedCar, setSelectedCar] = useState<any | null>(null);
   const [bookingDays, setBookingDays] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
+
+  useEffect(() => {
+    if (selectedCar) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [selectedCar]);
 
   const handleBookNow = (e: React.MouseEvent, car: any, calculatedTotal?: number, days?: number) => {
     e.stopPropagation();
@@ -133,23 +144,23 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedCar(null)}
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center md:p-4"
             >
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 onClick={(e) => e.stopPropagation()}
-                className="bg-[#121212] border border-white/10 rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative max-h-[95vh] overflow-y-auto"
+                className="bg-[#121212] md:border md:border-white/10 md:rounded-2xl w-full h-full md:h-auto max-w-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row relative md:max-h-[95vh] overflow-y-auto"
               >
                 <button 
                   onClick={() => setSelectedCar(null)}
-                  className="absolute top-4 right-4 z-10 bg-black/50 text-white p-2 rounded-full hover:bg-primary hover:text-black transition-colors"
+                  className="absolute top-4 right-4 z-20 bg-black/50 text-white p-2 rounded-full hover:bg-primary hover:text-black transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
 
-                <div className="w-full md:w-5/12 h-48 md:h-auto relative bg-gray-900 group">
+                <div className="w-full md:w-5/12 h-[45vh] md:h-auto relative bg-gray-900 group shrink-0">
                    {selectedCar.image_url ? (
                     <>
                       <Image
@@ -166,7 +177,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                               const imgs = typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url]);
                               setImageIndex(prev => (prev === 0 ? imgs.length - 1 : prev - 1));
                             }}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-black opacity-0 group-hover:opacity-100 transition-opacity z-20"
+                            className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/60 text-white w-10 h-10 md:w-8 md:h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-black opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity z-20"
                           >
                             &larr;
                           </button>
@@ -176,7 +187,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                               const imgs = typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url]);
                               setImageIndex(prev => (prev === imgs.length - 1 ? 0 : prev + 1));
                             }}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-black opacity-0 group-hover:opacity-100 transition-opacity z-20"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/60 text-white w-10 h-10 md:w-8 md:h-8 rounded-full flex items-center justify-center hover:bg-primary hover:text-black opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity z-20"
                           >
                             &rarr;
                           </button>
@@ -279,10 +290,10 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                     </div>
                   </div>
 
-                  <div className="mt-auto">
+                  <div className="mt-auto pb-4 md:pb-0">
                     <button 
                       onClick={(e) => handleBookNow(e, selectedCar, total, bookingDays)}
-                      className="w-full py-2.5 rounded-xl font-bold text-sm text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-[0_0_15px_rgba(234,179,8,0.2)] flex items-center justify-center gap-2"
+                      className="w-full py-3.5 md:py-2.5 rounded-xl font-bold text-sm text-primary-foreground bg-primary hover:bg-primary/90 transition-colors shadow-[0_0_15px_rgba(234,179,8,0.2)] flex items-center justify-center gap-2"
                     >
                       <MessageCircle className="w-4 h-4" /> Book on WhatsApp
                     </button>
