@@ -176,7 +176,7 @@ export default function ClientSettings({ initialSettings }: { initialSettings: a
 
                     <div className="space-y-2">
                       <label className="text-sm font-semibold">Terms (Urdu)</label>
-                      <textarea rows={4} value={printSettings.terms_urdu} onChange={e => setPrintSettings({...printSettings, terms_urdu: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary resize-none text-right font-urdu"></textarea>
+                      <textarea dir="auto" rows={4} value={printSettings.terms_urdu} onChange={e => setPrintSettings({...printSettings, terms_urdu: e.target.value})} className="w-full bg-background border border-border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary resize-none text-right font-urdu"></textarea>
                     </div>
                   </div>
 
