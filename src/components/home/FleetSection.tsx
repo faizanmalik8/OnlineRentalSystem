@@ -181,7 +181,7 @@ export default function FleetSection({ featuredCars, whatsappNumber, settings }:
                             &rarr;
                           </button>
                           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-20">
-                            {(typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url])).map((_, idx) => (
+                            {(typeof selectedCar.image_url === 'string' ? selectedCar.image_url.split(',') : (Array.isArray(selectedCar.image_url) ? selectedCar.image_url : [selectedCar.image_url])).map((_: any, idx: number) => (
                               <div key={idx} className={`w-1.5 h-1.5 rounded-full ${idx === imageIndex ? 'bg-primary' : 'bg-white/40'}`} />
                             ))}
                           </div>
