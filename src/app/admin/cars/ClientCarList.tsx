@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Plus, Settings2, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function ClientCarList({ initialCars }: { initialCars: any[] }) {
   const [cars, setCars] = useState<any[]>(initialCars);
+  const router = useRouter();
 
   const toggleAvailability = async (car: any) => {
     // Optimistic update
@@ -19,6 +21,7 @@ export default function ClientCarList({ initialCars }: { initialCars: any[] }) {
         body: JSON.stringify({ ...car, is_available: !car.is_available }),
       });
       if (!res.ok) throw new Error("Failed to update");
+      router.refresh();
     } catch (e) {
       // Revert on failure
       setCars(previousCars);
